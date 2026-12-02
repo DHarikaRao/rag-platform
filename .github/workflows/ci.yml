@@ -1,0 +1,32 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the stack
+        run: docker compose up -d --build
+
+      - name: Wait for the API and check health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health | grep -q '"postgres":"ok"'; then break; fi
+            sleep 2
+          done
+          curl -s http://localhost:8000/health
+          curl -s http://localhost:8000/health | grep -q '"api":"ok","postgres":"ok","redis":"ok"'
+
+      - name: Enable pgvector
+        run: docker compose exec -T db psql -U rag -c "CREATE EXTENSION IF NOT EXISTS vector;"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
