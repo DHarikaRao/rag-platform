@@ -4,3 +4,6 @@ psycopg[binary]
 redis
 pytest
 httpx
+pyjwt
+argon2-cffi
+email-validator

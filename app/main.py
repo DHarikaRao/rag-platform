@@ -1,13 +1,12 @@
-import os
-
 import psycopg
 import redis
 from fastapi import FastAPI
 
-app = FastAPI(title="RAG Platform")
+from app.auth import router as auth_router
+from app.config import DATABASE_URL, REDIS_URL
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://rag:rag@localhost:5432/rag")
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+app = FastAPI(title="RAG Platform")
+app.include_router(auth_router)
 
 
 @app.get("/health")
