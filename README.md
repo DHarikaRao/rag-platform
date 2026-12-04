@@ -150,6 +150,10 @@ A short record of how this was built, in order, including what broke.
 - Finding: keyword ranking put a figure caption first and the actual definition of multi-head attention (section 3.2.2) last. This is the baseline that vector search, hybrid ranking and a reranker must beat, measured on an evaluation set.
 - Mistakes worth recording: twice I committed before the tests passed or the file was saved, so CI and `git status` became my check. I now read the last pytest line before every commit.
 
+- **CI caught a breaking dependency** (Dec 4)
+- After a README-only commit, CI turned red: `/health` returned HTTP 500. The API logs showed a `TypeError` inside FastAPI's OpenTelemetry support, caused by a newer `opentelemetry-api` release that my unpinned `requirements.txt` had pulled in.
+- Fix: pinned every direct dependency (and the culprit) to the versions my tests had passed with. Lesson: unpinned dependencies make builds non-reproducible, so a working project can break with no code change.
+
 ## Roadmap
 
 1. Embeddings and vector search, then hybrid ranking with a reranker
