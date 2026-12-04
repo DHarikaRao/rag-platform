@@ -13,6 +13,7 @@ PDF = b"%PDF-1.4\n%a tiny test file\n"
 @pytest.fixture(autouse=True)
 def storage_dir(tmp_path, monkeypatch):
     monkeypatch.setattr("app.documents.STORAGE_DIR", str(tmp_path))
+    monkeypatch.setattr("app.documents.enqueue_document", lambda doc_id: None)
 
 
 def make_user():

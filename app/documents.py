@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from app.auth import get_current_user
 from app.config import MAX_UPLOAD_BYTES, STORAGE_DIR
 from app.db import get_conn
+from app.jobs import enqueue_document
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -61,6 +62,7 @@ def upload_document(
         return JSONResponse(status_code=200, content={**doc_json(existing), "duplicate": True})
 
     conn.commit()
+    enqueue_document(str(row["id"]))
     return {**doc_json(row), "duplicate": False}
 
 

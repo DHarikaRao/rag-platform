@@ -3,12 +3,14 @@ import redis
 from fastapi import FastAPI
 
 from app.auth import router as auth_router
-from app.documents import router as documents_router
 from app.config import DATABASE_URL, REDIS_URL
+from app.documents import router as documents_router
+from app.search import router as search_router
 
 app = FastAPI(title="RAG Platform")
 app.include_router(auth_router)
 app.include_router(documents_router)
+app.include_router(search_router)
 
 
 @app.get("/health")
